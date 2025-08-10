@@ -60,11 +60,37 @@ public class InputControlsView extends View {
     private float offsetX;
     private float offsetY;
     private ControlElement selectedElement;
+
+    public interface OnGroupSelectionChangedListener {
+        void onGroupSelectionChanged(java.util.List<ControlElement> selectedGroup);
+    }
+
+    private OnGroupSelectionChangedListener groupListener;
+    private final java.util.List<ControlElement> groupSelection = new java.util.ArrayList<>();
+    private boolean areaSelectMode = false;
+    private boolean isDraggingLasso = false;
+    private final PointF lassoStart = new PointF();
+    private final PointF lassoEnd = new PointF();
+
+    // 0=нет, 1=центр(перенос), 2=TL, 3=T, 4=TR, 5=R, 6=BR, 7=B, 8=BL, 9=L
+    private int activeGroupHandle = 0;
+    private final android.graphics.RectF groupBounds = new android.graphics.RectF();
+    private final android.graphics.RectF initialGroupBounds = new android.graphics.RectF();
+    private final java.util.List<float[]> initialElementStates = new java.util.ArrayList<>();
+    private final PointF dragStartPoint = new PointF();
+
+    private boolean virtualCursorMode = false;
+    private final PointF virtualCursorPos = new PointF(300f, 300f);
+    private final PointF virtualTouchLast = new PointF();
+    private boolean virtualCursorButtonPressed = false;
+    private long virtualLastTapMs = 0L;
+    private final android.graphics.RectF virtualClickBtnRect = new android.graphics.RectF();
+
     private ControlsProfile profile;
     private float overlayOpacity = DEFAULT_OVERLAY_OPACITY;
     private TouchpadView touchpadView;
     private XServer xServer;
-    private final Bitmap[] icons = new Bitmap[17];
+    private final Bitmap[] icons = new Bitmap[128];
     private Timer mouseMoveTimer;
     private final PointF mouseMoveOffset = new PointF();
     private boolean showTouchscreenControls = true;
@@ -86,7 +112,6 @@ public class InputControlsView extends View {
         this.focusOnStick = focus;
         invalidate(); // Redraw the view with the new focus setting
     }
-
 
 
     @SuppressLint("ResourceType")
@@ -117,6 +142,7 @@ public class InputControlsView extends View {
         preferences = PreferenceManager.getDefaultSharedPreferences(this.getContext());
     }
 
+    @SuppressLint("ResourceType")
     public InputControlsView(Context context, boolean focusOnStick) {
         super(context);
         setClickable(true);
@@ -188,7 +214,12 @@ public class InputControlsView extends View {
                 element.draw(canvas);
             }
         }
-
+        if (editMode && readyToDraw) {
+            drawGroupSelectionOverlay(canvas);
+            if (virtualCursorMode) {
+                drawVirtualMouseOverlay(canvas);
+            }
+        }
         super.onDraw(canvas);
     }
 
@@ -203,7 +234,6 @@ public class InputControlsView extends View {
             invalidate(); // Redraw the stick in the centered position
         }
     }
-
 
 
     public void initializeStickElement(float x, float y, float scale) {
@@ -279,8 +309,7 @@ public class InputControlsView extends View {
             profile.save();
             selectElement(element);
             return true;
-        }
-        else return false;
+        } else return false;
     }
 
     public synchronized boolean removeElement() {
@@ -290,8 +319,7 @@ public class InputControlsView extends View {
             profile.save();
             invalidate();
             return true;
-        }
-        else return false;
+        } else return false;
     }
 
     public ControlElement getSelectedElement() {
@@ -322,8 +350,7 @@ public class InputControlsView extends View {
         if (profile != null) {
             this.profile = profile;
             deselectAllElements();
-        }
-        else this.profile = null;
+        } else this.profile = null;
     }
 
     public boolean isShowTouchscreenControls() {
@@ -335,11 +362,11 @@ public class InputControlsView extends View {
     }
 
     public int getPrimaryColor() {
-        return Color.argb((int)(overlayOpacity * 255), 255, 255, 255);
+        return Color.argb((int) (overlayOpacity * 255), 255, 255, 255);
     }
 
     public int getSecondaryColor() {
-        return Color.argb((int)(overlayOpacity * 255), 2, 119, 189);
+        return Color.argb((int) (overlayOpacity * 255), 2, 119, 189);
     }
 
     private synchronized ControlElement intersectElement(float x, float y) {
@@ -381,7 +408,7 @@ public class InputControlsView extends View {
     }
 
     public int getMaxWidth() {
-        return (int)Mathf.roundTo(getWidth(), snappingSize);
+        return (int) Mathf.roundTo(getWidth(), snappingSize);
     }
 
     @Override
@@ -392,7 +419,7 @@ public class InputControlsView extends View {
     }
 
     public int getMaxHeight() {
-        return (int)Mathf.roundTo(getHeight(), snappingSize);
+        return (int) Mathf.roundTo(getHeight(), snappingSize);
     }
 
     private void createMouseMoveTimer() {
@@ -408,9 +435,9 @@ public class InputControlsView extends View {
                             winHandler.mouseEvent(MouseEventFlags.MOVE, (int) (mouseMoveOffset.x * cursorSpeed * 10), (int) (mouseMoveOffset.y * cursorSpeed * 10), 0);
                         else
                             xServer.injectPointerMoveDelta(
-                                (int) (mouseMoveOffset.x * cursorSpeed * 10),
-                                (int) (mouseMoveOffset.y * cursorSpeed * 10)
-                        );
+                                    (int) (mouseMoveOffset.x * cursorSpeed * 10),
+                                    (int) (mouseMoveOffset.y * cursorSpeed * 10)
+                            );
                     }
                 }
             }, 0, 1000 / 60); // 60 FPS
@@ -470,7 +497,6 @@ public class InputControlsView extends View {
             }
         }
     }
-
 
 
 //    @Override
@@ -553,37 +579,12 @@ public class InputControlsView extends View {
         resetTouchscreenTimeout();
 
         if (editMode && readyToDraw) {
-            switch (event.getAction()) {
-                case MotionEvent.ACTION_DOWN: {
-                    float x = event.getX();
-                    float y = event.getY();
-
-                    ControlElement element = intersectElement(x, y);
-                    moveCursor = true;
-                    if (element != null) {
-                        offsetX = x - element.getX();
-                        offsetY = y - element.getY();
-                        moveCursor = false;
-                    }
-
-                    selectElement(element);
-                    break;
-                }
-                case MotionEvent.ACTION_MOVE: {
-                    if (selectedElement != null) {
-                        selectedElement.setX((int)Mathf.roundTo(event.getX() - offsetX, snappingSize));
-                        selectedElement.setY((int)Mathf.roundTo(event.getY() - offsetY, snappingSize));
-                        invalidate();
-                    }
-                    break;
-                }
-                case MotionEvent.ACTION_UP: {
-                    if (selectedElement != null && profile != null) profile.save();
-                    if (moveCursor) cursor.set((int)Mathf.roundTo(event.getX(), snappingSize), (int)Mathf.roundTo(event.getY(), snappingSize));
-                    invalidate();
-                    break;
-                }
+            if (virtualCursorMode) {
+                handleVirtualCursorTouch(event);
+            } else {
+                handleEditorPointerAction(event.getActionMasked(), event.getX(), event.getY());
             }
+            return true;
         }
 
         if (!editMode && profile != null) {
@@ -625,7 +626,7 @@ public class InputControlsView extends View {
                     break;
                 }
                 case MotionEvent.ACTION_MOVE: {
-                    for (byte i = 0, count = (byte)event.getPointerCount(); i < count; i++) {
+                    for (byte i = 0, count = (byte) event.getPointerCount(); i < count; i++) {
                         float x = event.getX(i);
                         float y = event.getY(i);
 
@@ -640,16 +641,14 @@ public class InputControlsView extends View {
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_POINTER_UP:
                 case MotionEvent.ACTION_CANCEL:
-                    for (ControlElement element : profile.getElements()) if (element.handleTouchUp(pointerId)) handled = true;
+                    for (ControlElement element : profile.getElements())
+                        if (element.handleTouchUp(pointerId)) handled = true;
                     if (!handled) touchpadView.onTouchEvent(event);
                     break;
             }
         }
         return true;
     }
-
-
-
 
 
     private void resetTouchscreenTimeout() {
@@ -672,8 +671,7 @@ public class InputControlsView extends View {
 
                     if (action == KeyEvent.ACTION_DOWN) {
                         handleInputEvent(controllerBinding.getBinding(), true);
-                    }
-                    else if (action == KeyEvent.ACTION_UP) {
+                    } else if (action == KeyEvent.ACTION_UP) {
                         handleInputEvent(controllerBinding.getBinding(), false);
                     }
                     return true;
@@ -687,6 +685,107 @@ public class InputControlsView extends View {
         handleInputEvent(binding, isActionDown, 0);
     }
 
+    // Специальный вход для двумерного STICK/TRACKPAD (передаёт знаковый deltaX / deltaY)
+    public void handleStickAxisEvent(Binding binding, boolean isActionDown, float signedOffset) {
+        WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
+        if (!binding.isGamepad() || profile == null) {
+            handleInputEvent(binding, isActionDown, signedOffset);
+            return;
+        }
+        GamepadState state = profile.getGamepadState();
+        if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
+            state.thumbLY = isActionDown ? Mathf.clamp(signedOffset, -1f, 1f) : 0f;
+        } else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
+            state.thumbLX = isActionDown ? Mathf.clamp(signedOffset, -1f, 1f) : 0f;
+        } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_UP || binding == Binding.GAMEPAD_RIGHT_THUMB_DOWN) {
+            state.thumbRY = isActionDown ? Mathf.clamp(signedOffset, -1f, 1f) : 0f;
+        } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_LEFT || binding == Binding.GAMEPAD_RIGHT_THUMB_RIGHT) {
+            state.thumbRX = isActionDown ? Mathf.clamp(signedOffset, -1f, 1f) : 0f;
+        } else {
+            handleInputEvent(binding, isActionDown, signedOffset);
+            return;
+        }
+        pushGamepadStateToHandler(winHandler, state);
+    }
+
+    // Считывание актуального значения с общей шины: побеждает элемент, который тронули последним (LTP),
+    // пока он активно управляется; когда он отпущен/погас — возвращается значение оставшегося активного элемента
+    public float getSharedBindingValue(Binding binding) {
+        if (profile == null || binding == null || binding == Binding.NONE) return 0f;
+        float latestVal = 0f;
+        long latestTime = -1L;
+        float fallbackMax = 0f;
+
+        for (ControlElement el : profile.getElements()) {
+            float c = el.getContributionForBinding(binding);
+            if (c > fallbackMax) fallbackMax = c;
+            if (c > 0.005f && el.isActivelyControlled()) {
+                long t = el.getLastActivatedMs();
+                if (t >= latestTime) {
+                    latestTime = t;
+                    latestVal = c;
+                }
+            }
+        }
+        return Mathf.clamp(latestTime >= 0L ? latestVal : fallbackMax, 0f, 1f);
+    }
+
+    public void recomputeSharedBinding(Binding binding) {
+        if (profile == null || binding == null || binding == Binding.NONE) return;
+        float val = getSharedBindingValue(binding);
+        handleInputEvent(binding, val > 0.005f, val);
+    }
+
+    public void applyElementDependency(ControlElement source, boolean active) {
+        if (profile == null || source == null) return;
+        java.util.List<ControlElement> list = profile.getElements();
+        for (ControlElement.DependencyLink link : source.getDependencies()) {
+            int targetIdx = link.targetIndex;
+            int depMode = link.mode;
+            if (depMode == 0 || targetIdx < 0 || targetIdx >= list.size()) continue;
+            ControlElement target = list.get(targetIdx);
+            if (target == null || target == source) continue;
+
+            if (depMode == 1 && active) {
+                // 1: Сброс в 0
+                target.resetAxisPermanent();
+            } else if (depMode == 2) {
+                // 2: Временно в 0 (пока нажата)
+                target.setTemporaryMuted(active);
+            } else if (depMode == 3 && active) {
+                // 3: Копирование (Повторение с фиксацией)
+                target.followServoValue(source.getCurrentOutputValue(), source.getDepSmoothingMs(), source.isDepSmoothAxis());
+            } else if (depMode == 4 && active) {
+                // 4: Триммер (Сдвиг +/-) для кнопок и полос
+                if (source.getType() != ControlElement.Type.RATCHET_WHEEL) {
+                    float step = (source.getType() == ControlElement.Type.RAMP_BUTTON)
+                            ? (source.getTargetForce() * 0.05f)
+                            : (source.getCurrentOutputValue() * 0.05f);
+                    if (source.isAxisBipolar() && source.getRawAxisValue() < 0f)
+                        step = -Math.abs(step);
+                    target.applyTrimDelta(step, source.getDepSmoothingMs(), source.isDepSmoothAxis());
+                }
+            }
+        }
+        invalidate();
+    }
+
+    public void applyRatchetTrim(ControlElement source, int diffSteps) {
+
+        if (profile == null || source == null || diffSteps == 0) return;
+        java.util.List<ControlElement> list = profile.getElements();
+        float turns = Math.max(0.5f, source.getGearTurns());
+        float stepDelta = diffSteps / (Math.max(2, source.getRatchetSteps()) * turns);
+        for (ControlElement.DependencyLink link : source.getDependencies()) {
+            if (link.mode == 4 && link.targetIndex >= 0 && link.targetIndex < list.size()) {
+                ControlElement target = list.get(link.targetIndex);
+                if (target != null && target != source) {
+                    target.applyTrimDelta(stepDelta, source.getDepSmoothingMs(), source.isDepSmoothAxis());
+                }
+            }
+        }
+    }
+
     public void handleInputEvent(Binding binding, boolean isActionDown, float offset) {
         WinHandler winHandler = xServer != null ? xServer.getWinHandler() : null;
         if (binding.isGamepad()) {
@@ -694,47 +793,67 @@ public class InputControlsView extends View {
 
             int buttonIdx = binding.ordinal() - Binding.GAMEPAD_BUTTON_A.ordinal();
             if (buttonIdx <= ExternalController.IDX_BUTTON_R2) {
+                float analogVal = (offset != 0f) ? Mathf.clamp(Math.abs(offset), 0f, 1f) : (isActionDown ? 1.0f : 0f);
                 if (buttonIdx == ExternalController.IDX_BUTTON_L2)
-                    state.triggerL = isActionDown ? 1.0f : 0f;
+                    state.triggerL = isActionDown ? analogVal : 0f;
                 else if (buttonIdx == ExternalController.IDX_BUTTON_R2)
-                    state.triggerR = isActionDown ? 1.0f : 0f;
+                    state.triggerR = isActionDown ? analogVal : 0f;
                 else
                     state.setPressed(buttonIdx, isActionDown);
-            }
-            else if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
-                state.thumbLY = isActionDown ? offset : 0;
-            }
-            else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
-                state.thumbLX = isActionDown ? offset : 0;
-            }
-            else if (binding == Binding.GAMEPAD_RIGHT_THUMB_UP || binding == Binding.GAMEPAD_RIGHT_THUMB_DOWN) {
-                state.thumbRY = isActionDown ? offset : 0;
-            }
-            else if (binding == Binding.GAMEPAD_RIGHT_THUMB_LEFT || binding == Binding.GAMEPAD_RIGHT_THUMB_RIGHT) {
-                state.thumbRX = isActionDown ? offset : 0;
-            }
-            else if (binding == Binding.GAMEPAD_DPAD_UP || binding == Binding.GAMEPAD_DPAD_RIGHT ||
-                     binding == Binding.GAMEPAD_DPAD_DOWN || binding == Binding.GAMEPAD_DPAD_LEFT) {
+            } else if (binding == Binding.GAMEPAD_LEFT_THUMB_UP || binding == Binding.GAMEPAD_LEFT_THUMB_DOWN) {
+                float sign = (binding == Binding.GAMEPAD_LEFT_THUMB_UP) ? -1f : 1f;
+                float mag = (offset != 0f) ? Mathf.clamp(Math.abs(offset), 0f, 1f) : 1f;
+                float upVal = getSharedBindingValue(Binding.GAMEPAD_LEFT_THUMB_UP);
+                float downVal = getSharedBindingValue(Binding.GAMEPAD_LEFT_THUMB_DOWN);
+                if (upVal > 0.005f || downVal > 0.005f) {
+                    state.thumbLY = Mathf.clamp(downVal - upVal, -1f, 1f);
+                } else {
+                    state.thumbLY = isActionDown ? (sign * mag) : 0f;
+                }
+            } else if (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT || binding == Binding.GAMEPAD_LEFT_THUMB_RIGHT) {
+                float sign = (binding == Binding.GAMEPAD_LEFT_THUMB_LEFT) ? -1f : 1f;
+                float mag = (offset != 0f) ? Mathf.clamp(Math.abs(offset), 0f, 1f) : 1f;
+                float leftVal = getSharedBindingValue(Binding.GAMEPAD_LEFT_THUMB_LEFT);
+                float rightVal = getSharedBindingValue(Binding.GAMEPAD_LEFT_THUMB_RIGHT);
+                if (leftVal > 0.005f || rightVal > 0.005f) {
+                    state.thumbLX = Mathf.clamp(rightVal - leftVal, -1f, 1f);
+                } else {
+                    state.thumbLX = isActionDown ? (sign * mag) : 0f;
+                }
+            } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_UP || binding == Binding.GAMEPAD_RIGHT_THUMB_DOWN) {
+                float sign = (binding == Binding.GAMEPAD_RIGHT_THUMB_UP) ? -1f : 1f;
+                float mag = (offset != 0f) ? Mathf.clamp(Math.abs(offset), 0f, 1f) : 1f;
+                float upVal = getSharedBindingValue(Binding.GAMEPAD_RIGHT_THUMB_UP);
+                float downVal = getSharedBindingValue(Binding.GAMEPAD_RIGHT_THUMB_DOWN);
+                if (upVal > 0.005f || downVal > 0.005f) {
+                    state.thumbRY = Mathf.clamp(downVal - upVal, -1f, 1f);
+                } else {
+                    state.thumbRY = isActionDown ? (sign * mag) : 0f;
+                }
+            } else if (binding == Binding.GAMEPAD_RIGHT_THUMB_LEFT || binding == Binding.GAMEPAD_RIGHT_THUMB_RIGHT) {
+                float sign = (binding == Binding.GAMEPAD_RIGHT_THUMB_LEFT) ? -1f : 1f;
+                float mag = (offset != 0f) ? Mathf.clamp(Math.abs(offset), 0f, 1f) : 1f;
+                float leftVal = getSharedBindingValue(Binding.GAMEPAD_RIGHT_THUMB_LEFT);
+                float rightVal = getSharedBindingValue(Binding.GAMEPAD_RIGHT_THUMB_RIGHT);
+                if (leftVal > 0.005f || rightVal > 0.005f) {
+                    state.thumbRX = Mathf.clamp(rightVal - leftVal, -1f, 1f);
+                } else {
+                    state.thumbRX = isActionDown ? (sign * mag) : 0f;
+                }
+            } else if (binding == Binding.GAMEPAD_DPAD_UP || binding == Binding.GAMEPAD_DPAD_RIGHT ||
+                    binding == Binding.GAMEPAD_DPAD_DOWN || binding == Binding.GAMEPAD_DPAD_LEFT) {
                 state.dpad[binding.ordinal() - Binding.GAMEPAD_DPAD_UP.ordinal()] = isActionDown;
             }
 
-            if (winHandler != null) {
-                ExternalController controller = winHandler.getCurrentController();
-                if (controller != null) controller.state.copy(state);
-                winHandler.sendGamepadState();
-                winHandler.sendVirtualGamepadState(state);
-            }
-        }
-        else {
+            pushGamepadStateToHandler(winHandler, state);
+        } else {
             if (binding == Binding.MOUSE_MOVE_LEFT || binding == Binding.MOUSE_MOVE_RIGHT) {
                 mouseMoveOffset.x = isActionDown ? (offset != 0 ? offset : (binding == Binding.MOUSE_MOVE_LEFT ? -1 : 1)) : 0;
                 if (isActionDown) createMouseMoveTimer();
-            }
-            else if (binding == Binding.MOUSE_MOVE_DOWN || binding == Binding.MOUSE_MOVE_UP) {
+            } else if (binding == Binding.MOUSE_MOVE_DOWN || binding == Binding.MOUSE_MOVE_UP) {
                 mouseMoveOffset.y = isActionDown ? (offset != 0 ? offset : (binding == Binding.MOUSE_MOVE_UP ? -1 : 1)) : 0;
                 if (isActionDown) createMouseMoveTimer();
-            }
-            else {
+            } else {
                 Pointer.Button pointerButton = binding.getPointerButton();
                 if (isActionDown) {
                     if (pointerButton != null) {
@@ -744,31 +863,454 @@ public class InputControlsView extends View {
                         } else {
                             xServer.injectPointerButtonPress(pointerButton);
                         }
-                    }
-                    else xServer.injectKeyPress(binding.keycode);
-                }
-                else {
+                    } else xServer.injectKeyPress(binding.keycode);
+                } else {
                     if (pointerButton != null) {
                         if (xServer.isRelativeMouseMovement()) {
                             winHandler.mouseEvent(MouseEventFlags.getFlagFor(pointerButton, false), 0, 0, 0);
                         } else {
                             xServer.injectPointerButtonRelease(pointerButton);
                         }
-                    }
-                    else xServer.injectKeyRelease(binding.keycode);
+                    } else xServer.injectKeyRelease(binding.keycode);
                 }
             }
         }
     }
 
-    public Bitmap getIcon(byte id) {
-        if (icons[id] == null) {
-            Context context = getContext();
-            try (InputStream is = context.getAssets().open("inputcontrols/icons/"+id+".png")) {
-                icons[id] = BitmapFactory.decodeStream(is);
-            }
-            catch (IOException e) {}
+    private void pushGamepadStateToHandler(WinHandler winHandler, GamepadState state) {
+        if (winHandler != null) {
+            ExternalController controller = winHandler.getCurrentController();
+            if (controller != null) controller.state.copy(state);
+            winHandler.sendGamepadState();
+            winHandler.sendVirtualGamepadState(state);
         }
-        return icons[id];
+    }
+
+    public Bitmap getIcon(byte id) {
+        int idx = id & 0xFF;
+        if (idx >= icons.length) return null;
+        if (icons[idx] == null) {
+            Context context = getContext();
+            try (InputStream is = context.getAssets().open("inputcontrols/icons/" + idx + ".png")) {
+                icons[idx] = BitmapFactory.decodeStream(is);
+            } catch (IOException e) {
+            }
+        }
+        return icons[idx];
+    }
+
+    public void setOnGroupSelectionChangedListener(OnGroupSelectionChangedListener listener) {
+        this.groupListener = listener;
+    }
+
+    public boolean isAreaSelectMode() {
+        return areaSelectMode;
+    }
+
+    public void setAreaSelectMode(boolean enabled) {
+        this.areaSelectMode = enabled;
+        isDraggingLasso = false;
+        if (!enabled && groupSelection.isEmpty()) {
+            notifyGroupChanged();
+        }
+        invalidate();
+    }
+
+    public boolean isVirtualCursorMode() {
+        return virtualCursorMode;
+    }
+
+    public void setVirtualCursorMode(boolean enabled) {
+        this.virtualCursorMode = enabled;
+        if (enabled && getWidth() > 0 && getHeight() > 0) {
+            virtualCursorPos.set(getWidth() * 0.5f, getHeight() * 0.5f);
+        }
+        virtualCursorButtonPressed = false;
+        invalidate();
+    }
+
+    public void onEditorScreenRotated() {
+        post(() -> {
+            if (profile != null && getWidth() > 0 && getHeight() > 0) {
+                snappingSize = getWidth() / 100;
+                profile.loadElements(this);
+                recomputeGroupBounds();
+                invalidate();
+            }
+        });
+    }
+
+    public void clearGroupSelection() {
+        groupSelection.clear();
+        activeGroupHandle = 0;
+        isDraggingLasso = false;
+        notifyGroupChanged();
+        invalidate();
+    }
+
+    private void notifyGroupChanged() {
+        if (groupListener != null) {
+            groupListener.onGroupSelectionChanged(groupSelection);
+        }
+    }
+
+    private void recomputeGroupBounds() {
+        if (groupSelection.isEmpty()) {
+            groupBounds.setEmpty();
+            return;
+        }
+        float minX = Float.MAX_VALUE, minY = Float.MAX_VALUE;
+        float maxX = -Float.MAX_VALUE, maxY = -Float.MAX_VALUE;
+        for (ControlElement el : groupSelection) {
+            Rect bb = el.getBoundingBox();
+            if (bb.left < minX) minX = bb.left;
+            if (bb.top < minY) minY = bb.top;
+            if (bb.right > maxX) maxX = bb.right;
+            if (bb.bottom > maxY) maxY = bb.bottom;
+        }
+        float pad = Math.max(8f, snappingSize * 0.6f);
+        groupBounds.set(minX - pad, minY - pad, maxX + pad, maxY + pad);
+    }
+
+    private boolean groupPivotMode = false;
+
+    public boolean isGroupPivotMode() {
+        return groupPivotMode;
+    }
+
+    public void setGroupPivotMode(boolean groupPivotMode) {
+        this.groupPivotMode = groupPivotMode;
+    }
+
+    public void scaleSelectedGroup(float factorX, float factorY, float factorScale) {
+        if (groupSelection.isEmpty() || profile == null) return;
+        recomputeGroupBounds();
+        float cx = groupBounds.centerX();
+        float cy = groupBounds.centerY();
+        for (ControlElement el : groupSelection) {
+            if (groupPivotMode) {
+                float dx = el.getX() - cx;
+                float dy = el.getY() - cy;
+                el.setX(Math.round(cx + dx * factorX * factorScale));
+                el.setY(Math.round(cy + dy * factorY * factorScale));
+            }
+            if (factorX != 1.0f) el.setScaleX(el.getScaleX() * factorX);
+            if (factorY != 1.0f) el.setScaleY(el.getScaleY() * factorY);
+            if (factorScale != 1.0f) {
+                el.setScale(Mathf.clamp(el.getScale() * factorScale, 0.35f, 3.0f));
+            }
+        }
+        recomputeGroupBounds();
+        profile.save();
+        invalidate();
+    }
+    public void applyGroupButtonShape(ControlElement.Shape shape) {
+        if (groupSelection.isEmpty() || profile == null) return;
+        for (ControlElement el : groupSelection) {
+            if (el.getType() == ControlElement.Type.BUTTON || el.getType() == ControlElement.Type.RAMP_BUTTON) {
+                el.setShape(shape);
+            }
+        }
+        recomputeGroupBounds();
+        profile.save();
+        invalidate();
+    }
+
+    public void toggleGroupButtonSwitch() {
+        if (groupSelection.isEmpty() || profile == null) return;
+        boolean targetState = false;
+        for (ControlElement el : groupSelection) {
+            if (el.getType() == ControlElement.Type.BUTTON || el.getType() == ControlElement.Type.RAMP_BUTTON) {
+                if (!el.isToggleSwitch()) {
+                    targetState = true;
+                    break;
+                }
+            }
+        }
+        for (ControlElement el : groupSelection) {
+            if (el.getType() == ControlElement.Type.BUTTON || el.getType() == ControlElement.Type.RAMP_BUTTON) {
+                el.setToggleSwitch(targetState);
+            }
+        }
+        profile.save();
+        invalidate();
+    }
+
+    private int hitTestGroupHandle(float x, float y) {
+        if (groupSelection.isEmpty()) return 0;
+        recomputeGroupBounds();
+        float r = Math.max(26f, snappingSize * 1.8f);
+        float l = groupBounds.left, t = groupBounds.top, ri = groupBounds.right, b = groupBounds.bottom;
+        float mx = groupBounds.centerX(), my = groupBounds.centerY();
+
+        if (Math.hypot(x - l, y - t) <= r) return 2;   // TL
+        if (Math.hypot(x - mx, y - t) <= r) return 3;  // T
+        if (Math.hypot(x - ri, y - t) <= r) return 4;  // TR
+        if (Math.hypot(x - ri, y - my) <= r) return 5; // R
+        if (Math.hypot(x - ri, y - b) <= r) return 6;  // BR
+        if (Math.hypot(x - mx, y - b) <= r) return 7;  // B
+        if (Math.hypot(x - l, y - b) <= r) return 8;   // BL
+        if (Math.hypot(x - l, y - my) <= r) return 9;  // L
+        if (groupBounds.contains(x, y)) return 1;      // Center move
+        return 0;
+    }
+
+    private void captureInitialGroupState() {
+        recomputeGroupBounds();
+        initialGroupBounds.set(groupBounds);
+        initialElementStates.clear();
+        for (ControlElement el : groupSelection) {
+            initialElementStates.add(new float[]{el.getX(), el.getY(), el.getScaleX(), el.getScaleY(), el.getScale()});
+        }
+    }
+
+    private void handleVirtualCursorTouch(MotionEvent event) {
+        int action = event.getActionMasked();
+        float tx = event.getX();
+        float ty = event.getY();
+
+        float btnW = Math.max(150f, snappingSize * 9f);
+        float btnH = Math.max(64f, snappingSize * 3.8f);
+        virtualClickBtnRect.set(24f, getHeight() - btnH - 24f, 24f + btnW, getHeight() - 24f);
+
+        if (action == MotionEvent.ACTION_DOWN) {
+            if (virtualClickBtnRect.contains(tx, ty)) {
+                // Кнопка-триггер: переключает зажатие ЛКМ при каждом нажатии
+                virtualCursorButtonPressed = !virtualCursorButtonPressed;
+                if (virtualCursorButtonPressed) {
+                    handleEditorPointerAction(MotionEvent.ACTION_DOWN, virtualCursorPos.x, virtualCursorPos.y);
+                } else {
+                    handleEditorPointerAction(MotionEvent.ACTION_UP, virtualCursorPos.x, virtualCursorPos.y);
+                }
+            } else {
+                virtualTouchLast.set(tx, ty);
+                virtualLastTapMs = android.os.SystemClock.uptimeMillis();
+            }
+            invalidate();
+        } else if (action == MotionEvent.ACTION_MOVE) {
+            if (!virtualClickBtnRect.contains(tx, ty)) {
+                float dx = (tx - virtualTouchLast.x) * 1.15f;
+                float dy = (ty - virtualTouchLast.y) * 1.15f;
+                virtualTouchLast.set(tx, ty);
+                virtualCursorPos.x = Mathf.clamp(virtualCursorPos.x + dx, 0f, getWidth());
+                virtualCursorPos.y = Mathf.clamp(virtualCursorPos.y + dy, 0f, getHeight());
+                if (virtualCursorButtonPressed) {
+                    handleEditorPointerAction(MotionEvent.ACTION_MOVE, virtualCursorPos.x, virtualCursorPos.y);
+                }
+                invalidate();
+            }
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            if (!virtualClickBtnRect.contains(tx, ty) && !virtualCursorButtonPressed) {
+                long now = android.os.SystemClock.uptimeMillis();
+                if (now - virtualLastTapMs < 200L) {
+                    handleEditorPointerAction(MotionEvent.ACTION_DOWN, virtualCursorPos.x, virtualCursorPos.y);
+                    handleEditorPointerAction(MotionEvent.ACTION_UP, virtualCursorPos.x, virtualCursorPos.y);
+                    invalidate();
+                }
+            }
+        }
+    }
+    private void handleEditorPointerAction(int action, float x, float y) {
+        switch (action) {
+            case MotionEvent.ACTION_DOWN: {
+                int handle = hitTestGroupHandle(x, y);
+                if (handle > 0) {
+                    activeGroupHandle = handle;
+                    dragStartPoint.set(x, y);
+                    captureInitialGroupState();
+                    return;
+                }
+
+                if (areaSelectMode) {
+                    clearGroupSelection();
+                    isDraggingLasso = true;
+                    lassoStart.set(x, y);
+                    lassoEnd.set(x, y);
+                    invalidate();
+                    return;
+                }
+
+                if (!groupSelection.isEmpty()) {
+                    clearGroupSelection();
+                }
+
+                ControlElement element = intersectElement(x, y);
+                moveCursor = true;
+                if (element != null) {
+                    offsetX = x - element.getX();
+                    offsetY = y - element.getY();
+                    moveCursor = false;
+                }
+                selectElement(element);
+                break;
+            }
+            case MotionEvent.ACTION_MOVE: {
+                if (activeGroupHandle > 0 && !groupSelection.isEmpty()) {
+                    float dx = x - dragStartPoint.x;
+                    float dy = y - dragStartPoint.y;
+                    if (activeGroupHandle == 1) {
+                        for (int i = 0; i < groupSelection.size(); i++) {
+                            float[] st = initialElementStates.get(i);
+                            ControlElement el = groupSelection.get(i);
+                            el.setX((int) Mathf.roundTo(st[0] + dx, Math.max(1, snappingSize / 2)));
+                            el.setY((int) Mathf.roundTo(st[1] + dy, Math.max(1, snappingSize / 2)));
+                        }
+                    } else {
+                        float oldW = Math.max(20f, initialGroupBounds.width());
+                        float oldH = Math.max(20f, initialGroupBounds.height());
+                        float newL = initialGroupBounds.left, newT = initialGroupBounds.top;
+                        float newR = initialGroupBounds.right, newB = initialGroupBounds.bottom;
+
+                        if (activeGroupHandle == 2 || activeGroupHandle == 8 || activeGroupHandle == 9)
+                            newL += dx;
+                        if (activeGroupHandle == 4 || activeGroupHandle == 5 || activeGroupHandle == 6)
+                            newR += dx;
+                        if (activeGroupHandle == 2 || activeGroupHandle == 3 || activeGroupHandle == 4)
+                            newT += dy;
+                        if (activeGroupHandle == 6 || activeGroupHandle == 7 || activeGroupHandle == 8)
+                            newB += dy;
+                        float sx = Mathf.clamp((newR - newL) / oldW, 0.25f, 3.0f);
+                        float sy = Mathf.clamp((newB - newT) / oldH, 0.25f, 3.0f);
+                        float anchorX = (activeGroupHandle == 2 || activeGroupHandle == 8 || activeGroupHandle == 9) ? initialGroupBounds.right : initialGroupBounds.left;
+                        float anchorY = (activeGroupHandle == 2 || activeGroupHandle == 3 || activeGroupHandle == 4) ? initialGroupBounds.bottom : initialGroupBounds.top;
+                        for (int i = 0; i < groupSelection.size(); i++) {
+                            float[] st = initialElementStates.get(i);
+                            ControlElement el = groupSelection.get(i);
+                            el.setX(Math.round(anchorX + (st[0] - anchorX) * sx));
+                            el.setY(Math.round(anchorY + (st[1] - anchorY) * sy));
+                            el.setScaleX(st[2] * sx);
+                            el.setScaleY(st[3] * sy);
+                        }
+                    }
+                    recomputeGroupBounds();
+                    invalidate();
+                    return;
+                }
+                if (isDraggingLasso) {
+                    lassoEnd.set(x, y);
+                    invalidate();
+                    return;
+                }
+                if (selectedElement != null) {
+                    int snap = virtualCursorMode ? 1 : snappingSize;
+                    selectedElement.setX((int) Mathf.roundTo(x - offsetX, snap));
+                    selectedElement.setY((int) Mathf.roundTo(y - offsetY, snap));
+                    invalidate();
+                }
+                break;
+            }
+            case MotionEvent.ACTION_UP: {
+                if (activeGroupHandle > 0) {
+                    activeGroupHandle = 0;
+                    if (profile != null) profile.save();
+                    invalidate();
+                    return;
+                }
+                if (isDraggingLasso) {
+                    isDraggingLasso = false;
+                    android.graphics.RectF selRect = new android.graphics.RectF(
+                            Math.min(lassoStart.x, lassoEnd.x), Math.min(lassoStart.y, lassoEnd.y),
+                            Math.max(lassoStart.x, lassoEnd.x), Math.max(lassoStart.y, lassoEnd.y)
+                    );
+                    deselectAllElements();
+                    groupSelection.clear();
+                    if (profile != null) {
+                        for (ControlElement el : profile.getElements()) {
+                            Rect bb = el.getBoundingBox();
+                            if (android.graphics.RectF.intersects(selRect, new android.graphics.RectF(bb))) {
+                                groupSelection.add(el);
+                                el.setSelected(true);
+                            }
+                        }
+                    }
+                    recomputeGroupBounds();
+                    notifyGroupChanged();
+                    invalidate();
+                    return;
+                }
+                if (selectedElement != null && profile != null) profile.save();
+                if (moveCursor) {
+                    int snap = virtualCursorMode ? 1 : snappingSize;
+                    cursor.set((int) Mathf.roundTo(x, snap), (int) Mathf.roundTo(y, snap));
+                }
+                invalidate();
+                break;
+            }
+        }
+    }
+
+    private void drawGroupSelectionOverlay(Canvas canvas) {
+        if (isDraggingLasso) {
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.argb(45, 0, 230, 118));
+            float l = Math.min(lassoStart.x, lassoEnd.x), t = Math.min(lassoStart.y, lassoEnd.y);
+            float r = Math.max(lassoStart.x, lassoEnd.x), b = Math.max(lassoStart.y, lassoEnd.y);
+            canvas.drawRect(l, t, r, b, paint);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(3f);
+            paint.setColor(Color.rgb(0, 230, 118));
+            canvas.drawRect(l, t, r, b, paint);
+        }
+        if (!groupSelection.isEmpty()) {
+            recomputeGroupBounds();
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(3f);
+            paint.setColor(Color.rgb(0, 230, 118));
+            canvas.drawRect(groupBounds, paint);
+            float hr = Math.max(10f, snappingSize * 0.65f);
+            float l = groupBounds.left, t = groupBounds.top, ri = groupBounds.right, b = groupBounds.bottom;
+            float mx = groupBounds.centerX(), my = groupBounds.centerY();
+            float[][] pts = {{l, t}, {mx, t}, {ri, t}, {ri, my}, {ri, b}, {mx, b}, {l, b}, {l, my}};
+            for (float[] p : pts) {
+                paint.setStyle(Paint.Style.FILL);
+                paint.setColor(Color.rgb(0, 230, 118));
+                canvas.drawCircle(p[0], p[1], hr, paint);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(2f);
+                paint.setColor(Color.BLACK);
+                canvas.drawCircle(p[0], p[1], hr, paint);
+            }
+        }
+    }
+
+    private void drawVirtualMouseOverlay(Canvas canvas) {
+        float btnW = Math.max(150f, snappingSize * 9f);
+        float btnH = Math.max(64f, snappingSize * 3.8f);
+        virtualClickBtnRect.set(24f, getHeight() - btnH - 24f, 24f + btnW, getHeight() - 24f);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(virtualCursorButtonPressed ? Color.rgb(255, 193, 7) : Color.argb(210, 45, 55, 65));
+        canvas.drawRoundRect(virtualClickBtnRect, 14f, 14f, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2.5f);
+        paint.setColor(Color.WHITE);
+        canvas.drawRoundRect(virtualClickBtnRect, 14f, 14f, paint);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(virtualCursorButtonPressed ? Color.BLACK : Color.WHITE);
+        paint.setTextSize(btnH * 0.34f);
+        paint.setTextAlign(Paint.Align.CENTER);
+        canvas.drawText(virtualCursorButtonPressed ? "ЗАЖАТО" : "ЛКМ (ЗАЖАТЬ)",
+                virtualClickBtnRect.centerX(),
+                virtualClickBtnRect.centerY() - (paint.descent() + paint.ascent()) * 0.5f, paint);
+// Рисуем стрелку курсора мыши
+        float cx = virtualCursorPos.x;
+        float cy = virtualCursorPos.y;
+        float sz = Math.max(24f, snappingSize * 1.6f);
+        Path arrow = path;
+        arrow.reset();
+        arrow.moveTo(cx, cy);
+        arrow.lineTo(cx, cy + sz);
+        arrow.lineTo(cx + sz * 0.28f, cy + sz * 0.72f);
+        arrow.lineTo(cx + sz * 0.48f, cy + sz * 1.12f);
+        arrow.lineTo(cx + sz * 0.64f, cy + sz * 1.04f);
+        arrow.lineTo(cx + sz * 0.44f, cy + sz * 0.64f);
+        arrow.lineTo(cx + sz * 0.76f, cy + sz * 0.64f);
+        arrow.close();
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(virtualCursorButtonPressed ? Color.YELLOW : Color.WHITE);
+        canvas.drawPath(arrow, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(2.2f);
+        paint.setColor(Color.BLACK);
+        canvas.drawPath(arrow, paint);
     }
 }

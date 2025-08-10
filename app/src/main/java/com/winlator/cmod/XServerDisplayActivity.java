@@ -336,10 +336,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
 
         boolean gyroEnabled = preferences.getBoolean("gyro_enabled", false);
 
-        if (gyroEnabled) {
-            // Register the sensor event listener
-            sensorManager.registerListener(gyroListener, gyroSensor, SensorManager.SENSOR_DELAY_GAME);
-        }
+        MotionControls.getInstance(this).attach(winHandler);
+
 
 
 
@@ -885,10 +883,9 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         super.onResume();
         boolean gyroEnabled = preferences.getBoolean("gyro_enabled", true);
 
-        if (gyroEnabled) {
-            // Re-register the sensor listener when the activity is resumed
-            sensorManager.registerListener(gyroListener, gyroSensor, SensorManager.SENSOR_DELAY_GAME);
-        }
+        MotionControls.getInstance(this).attach(winHandler);
+        MotionControls.getInstance(this).updateGameOverlay(this);
+
 
         if (environment != null) {
             xServerView.onResume();
@@ -910,10 +907,8 @@ public class XServerDisplayActivity extends AppCompatActivity implements Navigat
         super.onPause();
         boolean gyroEnabled = preferences.getBoolean("gyro_enabled", true);
 
-        if (gyroEnabled) {
-            // Unregister the sensor listener when the activity is paused
-            sensorManager.unregisterListener(gyroListener);
-        }
+        MotionControls.getInstance(this).detach();
+
 
         // Check if we are entering Picture-in-Picture mode
         if (!isInPictureInPictureMode()) {

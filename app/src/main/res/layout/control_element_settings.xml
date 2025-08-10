@@ -39,6 +39,7 @@
                 android:spinnerMode="dialog" />
         </LinearLayout>
 
+        <!-- Общий масштаб до 225% -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -61,119 +62,356 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:min="50"
-            android:max="150" />
+            android:max="225" />
 
+        <!-- Раздельный размер по ширине (X) и высоте (Y) -->
         <LinearLayout
-            android:id="@+id/LLRangeOptions"
+            android:id="@+id/LLScaleXY"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Ширина (Scale X):"/>
+                <TextView android:id="@+id/TVScaleX" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBScaleX" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="40" android:max="250" android:progress="100"/>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Высота (Scale Y):"/>
+                <TextView android:id="@+id/TVScaleY" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBScaleY" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="40" android:max="250" android:progress="100"/>
+        </LinearLayout>
+
+        <!-- Поворот элемента (0..360° + быстрые пресеты с -90° / 270°) -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Поворот (Угол):"/>
+
+            <TextView
+                android:id="@+id/TVRotationAngle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0°" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/SBRotationAngle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:min="0"
+            android:max="360" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <Button android:id="@+id/BTRot0" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="0°" android:textSize="11sp"/>
+            <Button android:id="@+id/BTRot180" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="180°" android:textSize="11sp"/>
+            <Button android:id="@+id/BTRot45" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="45°" android:textSize="11sp"/>
+            <Button android:id="@+id/BTRot90" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="90°" android:textSize="11sp"/>
+            <Button android:id="@+id/BTRot270" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="-90°" android:textSize="11sp"/>
+            <Button android:id="@+id/BTRot315" android:layout_width="0dp" android:layout_weight="1" android:layout_height="32dp" android:text="-45°" android:textSize="11sp"/>
+        </LinearLayout>
+
+        <!-- Общие настройки осей (TOUCH_STRIP, SLIDER_AXIS, ROTARY_DRUM, GEAR_DRUM, RATCHET_WHEEL) -->
+        <LinearLayout
+            android:id="@+id/LLAxisOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="6dp">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/range" />
-
-            <Spinner
-                style="@style/ComboBox"
-                android:id="@+id/SRange"
-                android:layout_width="match_parent"
-                android:spinnerMode="dialog" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/orientation" />
+                android:text="Режим шкалы оси:" />
 
             <RadioGroup
-                android:id="@+id/RGOrientation"
+                android:id="@+id/RGAxisRangeMode"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/RBHorizontal"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/horizontal" />
-
-                <RadioButton
-                    android:id="@+id/RBVertical"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/vertical" />
+                <RadioButton android:id="@+id/RBAxis0To100" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="0 → 100%" />
+                <RadioButton android:id="@+id/RBAxis100To0To100" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="100 - 0 - 100" />
             </RadioGroup>
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/columns" />
-
-            <com.winlator.cmod.widget.NumberPicker
-                android:id="@+id/NPColumns"
+            <CheckBox
+                android:id="@+id/CBHoldAxisValue"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:minValue="3"
-                app:maxValue="8" />
+                android:text="Удерживать значение (иначе сброс в 0)" />
+            <CheckBox
+                android:id="@+id/CBDoubleTapReset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Сброс в 0 по двойному тапу" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Скругление углов:"/>
+                <TextView android:id="@+id/TVCornerRadius" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="80%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBCornerRadius" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="150" android:progress="80"/>
         </LinearLayout>
 
+        <!-- Мёртвые зоны сенсорной полосы (TOUCH_STRIP) -->
         <LinearLayout
-            android:id="@+id/LLBindings"
+            android:id="@+id/LLStripDeadzoneOptions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
-
-        <LinearLayout
-            android:id="@+id/LLDPadBindings"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:orientation="vertical"
             android:visibility="gone"
-            android:orientation="vertical">
+            android:layout_marginTop="4dp">
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/binding_up" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Мёртвая зона у края 100% (газ в пол):"/>
+                <TextView android:id="@+id/TVStripDeadzone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="12%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBStripDeadzone" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="40" android:progress="12"/>
 
-            <Spinner
-                style="@style/ComboBox"
-                android:id="@+id/SBindingUp"
-                android:layout_width="match_parent"
-                android:spinnerMode="dialog" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/binding_right" />
-
-            <Spinner
-                style="@style/ComboBox"
-                android:id="@+id/SBindingRight"
-                android:layout_width="match_parent"
-                android:spinnerMode="dialog" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/binding_down" />
-
-            <Spinner
-                style="@style/ComboBox"
-                android:id="@+id/SBindingDown"
-                android:layout_width="match_parent"
-                android:spinnerMode="dialog" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/binding_left" />
-
-            <Spinner
-                style="@style/ComboBox"
-                android:id="@+id/SBindingLeft"
-                android:layout_width="match_parent"
-                android:spinnerMode="dialog" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Мёртвая зона в центре (для 100-0-100):"/>
+                <TextView android:id="@+id/TVStripCenterDeadzone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBStripCenterDeadzone" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="30" android:progress="8"/>
         </LinearLayout>
+
+        <!-- Настройки дизайна полосок барабанов (ROTARY_DRUM, GEAR_DRUM, RATCHET_WHEEL) -->
+        <LinearLayout
+            android:id="@+id/LLDrumDesignOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="4dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="4dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Приталенность полосок (вогнутые / выгнутые):"/>
+                <TextView android:id="@+id/TVDrumWaist" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0%"/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBDrumWaist" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="200" android:progress="100"/>
+        </LinearLayout>
+
+        <!-- Настройки Барабана с редуктором / Коробки передач (GEAR_DRUM) -->
+        <LinearLayout
+            android:id="@+id/LLGearDrumOptions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="4dp">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Редуктор (оборотов на полный ход):"/>
+                <TextView android:id="@+id/TVGearTurns" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="3.0 об."/>
+            </LinearLayout>
+            <SeekBar android:id="@+id/SBGearTurns" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="5" android:max="100" android:progress="30"/>
+
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Позиция числового значения:" android:layout_marginTop="4dp"/>
+            <RadioGroup android:id="@+id/RGNumberPos" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                <RadioButton android:id="@+id/RBNumHide" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Скрыто"/>
+                <RadioButton android:id="@+id/RBNumLeft" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Слева"/>
+                <RadioButton android:id="@+id/RBNumRight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Справа"/>
+                <RadioButton android:id="@+id/RBNumCenter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="По центру"/>
+                <RadioButton android:id="@+id/RBNumTop" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Сверху"/>
+                <RadioButton android:id="@+id/RBNumBottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Снизу"/>
+            </RadioGroup>
+        </LinearLayout>
+
+    <!-- Настройки Дискретной трещотки (RATCHET_WHEEL) -->
+    <LinearLayout
+        android:id="@+id/LLRatchetOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:layout_marginTop="4dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Частота зубцов (щелчков на проход):"/>
+            <TextView android:id="@+id/TVRatchetSteps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="8"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/SBRatchetSteps" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="2" android:max="24" android:progress="8"/>
+
+        <CheckBox android:id="@+id/CBRatchetShowSpring" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Показывать пружинку сбоку"/>
+        <CheckBox android:id="@+id/CBRatchetSound" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Звук механического щелчка"/>
+        <CheckBox android:id="@+id/CBRatchetVibrate" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Виброотдача при перещёлкивании"/>
+        <CheckBox android:id="@+id/CBRatchetSideGestures" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Доп. жесты (двойной тап + боковые кнопки)"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Зона срабатывания бокового сдвига:"/>
+            <TextView android:id="@+id/TVRatchetSideZone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="45%"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/SBRatchetSideZone" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="15" android:max="150" android:progress="45"/>
+    </LinearLayout>
+
+    <!-- Настройки Умной кнопки-лампочки (RAMP_BUTTON) -->
+    <LinearLayout
+        android:id="@+id/LLRampOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        android:layout_marginTop="6dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Целевое усилие нажатия:"/>
+            <TextView android:id="@+id/TVTargetForce" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/SBTargetForce" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="5" android:max="100" android:progress="100"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Время нарастания (мс):"/>
+            <TextView android:id="@+id/TVRiseTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="400 мс"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/SBRiseTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="3000" android:progress="400"/>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="Время спада при отпускании (мс):"/>
+            <TextView android:id="@+id/TVDecayTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="400 мс"/>
+        </LinearLayout>
+        <SeekBar android:id="@+id/SBDecayTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:min="0" android:max="3000" android:progress="400"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Режим цвета индикации:" android:layout_marginTop="4dp"/>
+        <RadioGroup android:id="@+id/RGColorMode" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <RadioButton android:id="@+id/RBColorCustomRGB" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Свой цвет RGB (настраивается в окне лампы)" />
+            <RadioButton android:id="@+id/RBColorAbs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Градиент от 0% (зелёный) до 100% (красный)" />
+            <RadioButton android:id="@+id/RBColorRel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Градиент от 0% до выбранного усилия" />
+        </RadioGroup>
+
+        <Button
+            android:id="@+id/BTOpenLampDialog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Настроить лампочку, цвета и мигание…"
+            android:layout_marginTop="4dp" />
+    </LinearLayout>
+
+    <!-- Настройки RANGE_BUTTON -->
+    <LinearLayout
+        android:id="@+id/LLRangeOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Диапазон"/>
+        <Spinner
+            style="@style/ComboBox"
+            android:id="@+id/SRange"
+            android:layout_width="match_parent"
+            android:spinnerMode="dialog" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/orientation" />
+
+        <RadioGroup
+            android:id="@+id/RGOrientation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/RBHorizontal"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/horizontal" />
+
+            <RadioButton
+                android:id="@+id/RBVertical"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/vertical" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/columns" />
+
+        <com.winlator.cmod.widget.NumberPicker
+            android:id="@+id/NPColumns"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:minValue="3"
+            app:maxValue="8" />
+    </LinearLayout>
+
+    <!-- Бинды элемента -->
+    <LinearLayout
+        android:id="@+id/LLBindings"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <!-- Модуль мульти-зависимостей и сервопривода -->
+    <LinearLayout
+        android:id="@+id/LLDependencyOptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_marginTop="6dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Воздействие на другие элементы:"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:id="@+id/LLDependenciesList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/BTAddDependency"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="+ Добавить связь с элементом" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="4dp">
+            <TextView
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="wrap_content"
+                android:text="Плавность хода / Смягчение (мс):"/>
+            <TextView
+                android:id="@+id/TVDepSmoothing"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="150 мс"/>
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/SBDepSmoothing"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:min="0"
+            android:max="1500"/>
+
+        <CheckBox
+            android:id="@+id/CBDepSmoothAxis"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Применять смягчение также и к самой оси" />
+    </LinearLayout>
 
         <CheckBox
             android:id="@+id/CBToggleSwitch"

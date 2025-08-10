@@ -197,6 +197,7 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
         elementsLoaded = false;
         virtualGamepad = false;
 
+
         File file = getProfileFile(context, id);
         if (!file.isFile()) return;
 
@@ -214,8 +215,49 @@ public class ControlsProfile implements Comparable<ControlsProfile> {
                 element.setScale((float)elementJSONObject.getDouble("scale"));
                 element.setText(elementJSONObject.getString("text"));
                 element.setIconId(elementJSONObject.getInt("iconId"));
+                if (elementJSONObject.has("scaleX")) element.setScaleX((float)elementJSONObject.getDouble("scaleX"));
+                if (elementJSONObject.has("scaleY")) element.setScaleY((float)elementJSONObject.getDouble("scaleY"));
+                if (elementJSONObject.has("drumWaist")) element.setDrumWaist((float)elementJSONObject.getDouble("drumWaist"));
+                if (elementJSONObject.has("cornerRadius")) element.setCornerRadius((float)elementJSONObject.getDouble("cornerRadius"));
+                if (elementJSONObject.has("stripDeadzone")) element.setStripDeadzone((float)elementJSONObject.getDouble("stripDeadzone"));
+                if (elementJSONObject.has("stripCenterDeadzone")) element.setStripCenterDeadzone((float)elementJSONObject.getDouble("stripCenterDeadzone"));
+                if (elementJSONObject.has("lampOffColor")) element.setLampOffColor(elementJSONObject.getInt("lampOffColor"));
+                if (elementJSONObject.has("lampOnColor")) element.setLampOnColor(elementJSONObject.getInt("lampOnColor"));
+                if (elementJSONObject.has("lampOffAlpha")) element.setLampOffAlpha(elementJSONObject.getInt("lampOffAlpha"));
+                if (elementJSONObject.has("lampOnAlpha")) element.setLampOnAlpha(elementJSONObject.getInt("lampOnAlpha"));
+                if (elementJSONObject.has("lampIntensity")) element.setLampIntensity((float)elementJSONObject.getDouble("lampIntensity"));
+                if (elementJSONObject.has("incandescentEffect")) element.setIncandescentEffect(elementJSONObject.getBoolean("incandescentEffect"));
+                if (elementJSONObject.has("lampBlinkAtMax")) element.setLampBlinkAtMax(elementJSONObject.getBoolean("lampBlinkAtMax"));
+                if (elementJSONObject.has("lampBlinkMs")) element.setLampBlinkMs(elementJSONObject.getInt("lampBlinkMs"));
+                if (elementJSONObject.has("gearTurns")) element.setGearTurns((float)elementJSONObject.getDouble("gearTurns"));
+                if (elementJSONObject.has("numberPos")) element.setNumberPos(elementJSONObject.getInt("numberPos"));
+                if (elementJSONObject.has("ratchetSteps")) element.setRatchetSteps(elementJSONObject.getInt("ratchetSteps"));
+                if (elementJSONObject.has("ratchetSound")) element.setRatchetSound(elementJSONObject.getBoolean("ratchetSound"));
+                if (elementJSONObject.has("ratchetVibrate")) element.setRatchetVibrate(elementJSONObject.getBoolean("ratchetVibrate"));
                 if (elementJSONObject.has("range")) element.setRange(ControlElement.Range.valueOf(elementJSONObject.getString("range")));
                 if (elementJSONObject.has("orientation")) element.setOrientation((byte)elementJSONObject.getInt("orientation"));
+                if (elementJSONObject.has("rotationAngle")) element.setRotationAngle((float)elementJSONObject.getDouble("rotationAngle"));
+                if (elementJSONObject.has("axisBipolar")) element.setAxisBipolar(elementJSONObject.getBoolean("axisBipolar"));
+                if (elementJSONObject.has("holdValue")) element.setHoldValue(elementJSONObject.getBoolean("holdValue"));
+                if (elementJSONObject.has("targetForce")) element.setTargetForce((float)elementJSONObject.getDouble("targetForce"));
+                if (elementJSONObject.has("riseTimeMs")) element.setRiseTimeMs(elementJSONObject.getInt("riseTimeMs"));
+                if (elementJSONObject.has("decayTimeMs")) element.setDecayTimeMs(elementJSONObject.getInt("decayTimeMs"));
+                if (elementJSONObject.has("colorMode")) element.setColorMode(elementJSONObject.getInt("colorMode"));
+                if (elementJSONObject.has("depTargetIndex")) element.setDepTargetIndex(elementJSONObject.getInt("depTargetIndex"));
+                if (elementJSONObject.has("depMode")) element.setDepMode(elementJSONObject.getInt("depMode"));
+                if (elementJSONObject.has("depSmoothingMs")) element.setDepSmoothingMs(elementJSONObject.getInt("depSmoothingMs"));
+                if (elementJSONObject.has("depSmoothAxis")) element.setDepSmoothAxis(elementJSONObject.getBoolean("depSmoothAxis"));
+                if (elementJSONObject.has("doubleTapReset")) element.setDoubleTapReset(elementJSONObject.getBoolean("doubleTapReset"));
+                if (elementJSONObject.has("ratchetSideGestures")) element.setRatchetSideGestures(elementJSONObject.getBoolean("ratchetSideGestures"));
+                if (elementJSONObject.has("ratchetSideZone")) element.setRatchetSideZone((float)elementJSONObject.getDouble("ratchetSideZone"));
+                if (elementJSONObject.has("ratchetShowSpring")) element.setRatchetShowSpring(elementJSONObject.getBoolean("ratchetShowSpring"));
+                if (elementJSONObject.has("dependencies")) {
+                    JSONArray depsArray = elementJSONObject.getJSONArray("dependencies");
+                    for (int d = 0; d < depsArray.length(); d++) {
+                        JSONObject depObj = depsArray.getJSONObject(d);
+                        element.addDependency(depObj.getInt("target"), depObj.getInt("mode"));
+                    }
+                }
 
                 boolean hasGamepadBinding = true;
                 JSONArray bindingsJSONArray = elementJSONObject.getJSONArray("bindings");

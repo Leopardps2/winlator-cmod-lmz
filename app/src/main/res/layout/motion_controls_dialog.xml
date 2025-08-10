@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:fillViewport="true">
@@ -9,286 +8,997 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp" >
+        android:padding="10dp">
 
+        <!-- Верхняя панель: Включение и выбор стика -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal" >
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <!-- Enable (Left-aligned) -->
-            <LinearLayout
+            <CheckBox
+                android:id="@+id/cbGyroEnabled"
                 android:layout_width="0dp"
-                android:layout_weight="1"
                 android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="vertical" >
-
-                <CheckBox
-                    android:id="@+id/cbGyroEnabled"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/enable_stick_gyro"
-                    android:layout_marginBottom="0dp" />
-
-            </LinearLayout>
-
-            <!-- Gyro Target Stick (Right-aligned) -->
-            <LinearLayout
-                android:layout_width="0dp"
                 android:layout_weight="1"
-                android:layout_height="wrap_content"
-                android:gravity="center_horizontal"
-                android:orientation="horizontal" >
+                android:text="Enable (Вкл)" />
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/gyro_target_stick"
-                    android:textStyle="bold"
-                    android:layout_marginTop="0dp"
-                    android:layout_marginBottom="0dp"/>
-
-                <RadioGroup
-                    android:id="@+id/rgGyroTarget"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal" >
-            <RadioButton
-                android:id="@+id/rbTargetRight"
+            <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/right_stick"/>
+                android:text="Stick: "
+                android:textStyle="bold" />
 
-            <RadioButton
-                android:id="@+id/rbTargetLeft"
+            <RadioGroup
+                android:id="@+id/rgGyroTarget"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/left_stick"/>
-                </RadioGroup>
+                android:orientation="horizontal">
 
-                </LinearLayout>
-            </LinearLayout>
+                <RadioButton
+                    android:id="@+id/rbTargetRight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Right" />
 
+                <RadioButton
+                    android:id="@+id/rbTargetLeft"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Left" />
+            </RadioGroup>
+        </LinearLayout>
 
-        <!-- Two columns -->
+        <!-- Основная рабочая зона: Слева компактный монитор и режимы, Справа чувствительность и ПД-настройки -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:baselineAligned="false">
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="6dp"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-            <!-- Left column: Activation -->
+            <!-- Левая колонка: Квадрат монитора + Режимы + Кнопки калибровки -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="0.95"
                 android:orientation="vertical"
-                android:paddingEnd="12dp">
+                android:paddingEnd="8dp">
 
-                <TextView
+                <com.winlator.cmod.widget.SteeringWheelOverlayView
+                    android:id="@+id/sensorLiveTester"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/gyro_activator_button"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp" />
-
-                <Spinner
-                    android:id="@+id/spGyroTriggerButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:entries="@array/button_options"
-                    android:layout_marginBottom="12dp"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/gyro_mode"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp"/>
+                    android:layout_height="125dp"
+                    android:layout_marginBottom="6dp" />
 
                 <RadioGroup
-                    android:id="@+id/rgGyroMode"
+                    android:id="@+id/rgSensorTypeMode"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="horizontal">
 
                     <RadioButton
-                        android:id="@+id/rbHoldMode"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/rbSensorGyro"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/hold"/>
+                        android:layout_weight="1"
+                        android:text="Gyro"
+                        android:textSize="12sp" />
 
                     <RadioButton
-                        android:id="@+id/rbToggleMode"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/rbSensorWheel"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/toggle"/>
+                        android:layout_weight="1"
+                        android:text="Wheel"
+                        android:textSize="12sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbSensorFlight"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Flight"
+                        android:textSize="12sp" />
                 </RadioGroup>
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/direction"
-                    android:textStyle="bold"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"/>
-
-                <CheckBox
-                    android:id="@+id/cbInvertGyroX"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/invert_x"/>
-
-                <CheckBox
-                    android:id="@+id/cbInvertGyroY"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/invert_y"/>
-
-            </LinearLayout>
-
-            <!-- Right column: Tuning -->
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:paddingStart="12dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/gyro_sensitivity"
-                    android:textStyle="bold"
-                    android:layout_marginBottom="8dp"/>
-
-                <!-- X Sensitivity -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:layout_marginTop="2dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <Button
+                        android:id="@+id/btnCalibrateCenter"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_weight="1"
+                        android:text="Calib 0°"
+                        android:textSize="11sp" />
+
+                    <Button
+                        android:id="@+id/btnResetCenter"
+                        android:layout_width="0dp"
+                        android:layout_height="34dp"
+                        android:layout_marginStart="4dp"
+                        android:layout_weight="1"
+                        android:text="Reset 0°"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <CheckBox
+                    android:id="@+id/cbAlwaysActiveSensor"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Always On (Всегда вкл)"
+                    android:textSize="12sp" />
+
+                <CheckBox
+                    android:id="@+id/cbHorizonLock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Horizon Lock (Горизонт)"
+                    android:textSize="12sp" />
+
+                <CheckBox
+                    android:id="@+id/cbAmbilight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ambilight (Подсветка)"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="Обороты руля:"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/rgWheelTurns"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbTurnsWrc"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="WRC"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbTurns25"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="2.5"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbTurns35"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="3.5"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbTurns45"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="4.5"
+                        android:textSize="11sp" />
+                </RadioGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Scale (Множ.):"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+
+                <RadioGroup
+                    android:id="@+id/rgSensorScale"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbScale05"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="0.5x"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbScale10"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="1.0x"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbScale20"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="2.0x"
+                        android:textSize="11sp" />
+                </RadioGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cbInvertGyroX"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Inv X"
+                        android:textSize="12sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbInvertGyroY"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Inv Y"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+            <!-- Правая колонка: Ползунки чувствительности, ПД-регулятор и бинды кнопок -->
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1.05"
+                android:orientation="vertical"
+                android:paddingStart="6dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/x_sensitivity"/>
+                        android:text="X Sens (1:1 = 100%)"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvGyroXSensitivity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="100%"/>
+                        android:paddingHorizontal="6dp"
+                        android:text="100%"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatSeekBar
                     android:id="@+id/sbGyroXSensitivity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:max="200"
-                    android:progressTint="@color/seekbar_blue"
-                    android:thumbTint="@color/seekbar_blue"/>
+                    android:max="300" />
 
-                <!-- Y Sensitivity -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="12dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/y_sensitivity"/>
+                        android:text="Y Sens"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvGyroYSensitivity"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="100%"/>
+                        android:paddingHorizontal="6dp"
+                        android:text="100%"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatSeekBar
                     android:id="@+id/sbGyroYSensitivity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:max="200"
-                    android:progressTint="@color/seekbar_blue"
-                    android:thumbTint="@color/seekbar_blue"/>
+                    android:max="300" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="@string/filtering"
-                    android:textStyle="bold"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginBottom="8dp"/>
-
-                <!-- Smoothing -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/smoothing"/>
+                        android:text="Horizon Sens"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvHorizonSens"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="6dp"
+                        android:text="100%"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatSeekBar
+                    android:id="@+id/sbHorizonSens"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="200" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Gyro Boost (Ускор.)"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvGyroBoost"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="6dp"
+                        android:text="40%"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatSeekBar
+                    android:id="@+id/sbGyroBoost"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="200" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Gyro Damping (Тормоз)"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvGyroDamping"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="6dp"
+                        android:text="30%"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatSeekBar
+                    android:id="@+id/sbGyroDamping"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="150" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Curve (Нелинейн.)"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/tvGyroCurve"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingHorizontal="6dp"
+                        android:text="1.0x"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <androidx.appcompat.widget.AppCompatSeekBar
+                    android:id="@+id/sbGyroCurve"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:max="200" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Smooth (0% = Выкл)"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvGyroSmoothing"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="90%"/>
+                        android:paddingHorizontal="6dp"
+                        android:text="0%"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatSeekBar
                     android:id="@+id/sbGyroSmoothing"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progressTint="@color/seekbar_blue"
-                    android:thumbTint="@color/seekbar_blue"/>
+                    android:max="100" />
 
-                <!-- Deadzone -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:layout_marginTop="12dp">
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="@string/gyro_deadzone"/>
+                        android:text="Deadzone (Мёртв.)"
+                        android:textSize="12sp" />
 
                     <TextView
                         android:id="@+id/tvGyroDeadzone"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5%"/>
+                        android:paddingHorizontal="6dp"
+                        android:text="5%"
+                        android:textStyle="bold" />
                 </LinearLayout>
 
                 <androidx.appcompat.widget.AppCompatSeekBar
                     android:id="@+id/sbGyroDeadzone"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:max="100"
-                    android:progressTint="@color/seekbar_blue"
-                    android:thumbTint="@color/seekbar_blue" />
+                    android:max="100" />
 
+                <!-- Бинды кнопок: Активатор, Калибровка 0° и Сброс 0° -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="Activator:"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spGyroTriggerButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <RadioGroup
+                    android:id="@+id/rgGyroMode"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbHoldMode"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Hold (Удерж.)"
+                        android:textSize="11sp" />
+
+                    <RadioButton
+                        android:id="@+id/rbToggleMode"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Toggle (Перекл.)"
+                        android:textSize="11sp" />
+                </RadioGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="Calib Btn:"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spCalibButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="70dp"
+                        android:layout_height="wrap_content"
+                        android:text="Reset Btn:"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <Spinner
+                        android:id="@+id/spResetButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <CheckBox
+                        android:id="@+id/cbFlightGyroYaw"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Yaw"
+                        android:textSize="11sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbFlightGyroPitch"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Pitch"
+                        android:textSize="11sp" />
+
+                    <CheckBox
+                        android:id="@+id/cbFlightGyroTrigger"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="ByBtn"
+                        android:textSize="11sp" />
+                </LinearLayout>
             </LinearLayout>
+        </LinearLayout>
+
+        <!-- Блок настроек оверлея руля и ориентации экрана -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="#15888888"
+            android:orientation="vertical"
+            android:padding="8dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <CheckBox
+                    android:id="@+id/cbShowWheelOverlay"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Overlay (Оверлей)" />
+
+                <RadioGroup
+                    android:id="@+id/rgOverlayEdge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <RadioButton
+                        android:id="@+id/rbEdgeTop"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Top" />
+
+                    <RadioButton
+                        android:id="@+id/rbEdgeBottom"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Bottom" />
+                </RadioGroup>
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Экран (Ориентация):"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgScreenOrientation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbOrientAuto"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Auto"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbOrientLand"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Land"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbOrientRevLand"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="RevL"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbOrientPort"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Port"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbOrientRevPort"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="RevP"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Margin (Отступ)"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvOverlayMargin"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:text="0%"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatSeekBar
+                android:id="@+id/sbOverlayMargin"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="50" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Arrow Color (Цвет стрелки):"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgArrowColor1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbArrowRed"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Red"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowGreen"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Grn"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowBlue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Blu"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowCyan"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Cyn"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <RadioGroup
+                android:id="@+id/rgArrowColor2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbArrowYellow"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Yel"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowOrange"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Org"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowMagenta"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Mag"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbArrowWhite"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Wht"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Arrow Size"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvArrowSize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:text="100%"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatSeekBar
+                android:id="@+id/sbArrowSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="250" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Track Color (Цвет шкалы):"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <RadioGroup
+                android:id="@+id/rgTrackColor1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbTrackWhite"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Wht"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackBlack"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Blk"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackCyan"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Cyn"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackYellow"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Yel"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <RadioGroup
+                android:id="@+id/rgTrackColor2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/rbTrackRed"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Red"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackGreen"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Grn"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackOrange"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Org"
+                    android:textSize="11sp" />
+
+                <RadioButton
+                    android:id="@+id/rbTrackBlue"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Blu"
+                    android:textSize="11sp" />
+            </RadioGroup>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Track Width"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvTrackWidth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:text="100%"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatSeekBar
+                android:id="@+id/sbTrackWidth"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="220" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Ticks Size"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvTicksSize"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:text="100%"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatSeekBar
+                android:id="@+id/sbTicksSize"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="300" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Alpha"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvOverlayAlpha"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingHorizontal="6dp"
+                    android:text="80%"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <androidx.appcompat.widget.AppCompatSeekBar
+                android:id="@+id/sbOverlayAlpha"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100" />
         </LinearLayout>
 
     </LinearLayout>

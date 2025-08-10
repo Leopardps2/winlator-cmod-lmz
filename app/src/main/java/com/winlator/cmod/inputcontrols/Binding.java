@@ -33,6 +33,10 @@ public enum Binding {
     @Override
     public String toString() {
         switch (this) {
+            case GAMEPAD_BUTTON_L2:
+                return "L2 (ANALOG TRIGGER)";
+            case GAMEPAD_BUTTON_R2:
+                return "R2 (ANALOG TRIGGER)";
             case KEY_INSERT:
                 return "INSERT";
             case KEY_SHIFT_L:

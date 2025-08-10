@@ -1,58 +1,335 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/FLContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+
+    <!-- Верхняя перетаскиваемая панель инструментов -->
     <LinearLayout
+        android:id="@+id/LLTopToolbar"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_gravity="center_horizontal"
-        android:layout_marginTop="8dp"
+        android:layout_gravity="center_horizontal|top"
+        android:layout_marginTop="6dp"
         android:background="@drawable/input_controls_toolbar"
         android:gravity="center_vertical"
         android:padding="4dp">
+
+        <TextView
+            android:id="@+id/TVDragTopBar"
+            android:layout_width="28dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="⠿"
+            android:textColor="#80CBC4"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="8dp"
-            android:paddingRight="8dp">
+            android:gravity="center_horizontal">
 
-            <TextView
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textStyle="bold"
-                android:textSize="14sp"
-                android:textColor="#ffffff"
-                android:text="@string/profile" />
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
 
-            <TextView
-                android:id="@+id/TVProfileName"
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textStyle="bold"
+                        android:textSize="10sp"
+                        android:textColor="#ffffff"
+                        android:text="@string/profile" />
+
+                    <TextView
+                        android:id="@+id/TVProfileName"
+                        android:layout_width="wrap_content"
+                        android:maxWidth="95dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textColor="@color/colorAccent"
+                        android:textSize="10sp"
+                        android:layout_height="wrap_content" />
+                </LinearLayout>
+
+                <View style="@style/VerticalLine" />
+
+                <ImageButton
+                    android:id="@+id/BTAddElement"
+                    style="@style/ToolButton"
+                    android:src="@drawable/icon_add" />
+
+                <ImageButton
+                    android:id="@+id/BTRemoveElement"
+                    style="@style/ToolButton"
+                    android:src="@drawable/icon_remove" />
+
+                <ImageButton
+                    android:id="@+id/BTElementSettings"
+                    style="@style/ToolButton"
+                    android:src="@drawable/icon_settings" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="wrap_content"
-                android:textColor="@color/colorAccent"
-                android:textSize="14sp"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical">
+
+                <Button
+                    android:id="@+id/BTRotateScreen"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="7dp"
+                    android:paddingRight="7dp"
+                    android:text="↻ Экран"
+                    android:textSize="11sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/BTSelectArea"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginLeft="3dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="7dp"
+                    android:paddingRight="7dp"
+                    android:text="⬚ Область"
+                    android:textSize="11sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/BTCursorMode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginLeft="3dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="7dp"
+                    android:paddingRight="7dp"
+                    android:text="↖ Курсор"
+                    android:textSize="11sp"
+                    android:textAllCaps="false" />
+            </LinearLayout>
         </LinearLayout>
+    </LinearLayout>
 
-        <View style="@style/VerticalLine" />
+    <!-- Плавающая перетаскиваемая панель группового редактирования -->
+    <LinearLayout
+        android:id="@+id/HSVGroupToolbar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:layout_gravity="center_horizontal|center_vertical"
+        android:background="@drawable/input_controls_toolbar"
+        android:gravity="center_vertical"
+        android:visibility="gone"
+        android:padding="4dp">
 
-        <ImageButton
-            android:id="@+id/BTAddElement"
-            style="@style/ToolButton"
-            android:src="@drawable/icon_add"  />
+        <TextView
+            android:id="@+id/TVDragBottomBar"
+            android:layout_width="28dp"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="⠿"
+            android:textColor="#80CBC4"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
-        <ImageButton
-            android:id="@+id/BTRemoveElement"
-            style="@style/ToolButton"
-            android:src="@drawable/icon_remove"  />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal">
 
-        <ImageButton
-            android:id="@+id/BTElementSettings"
-            style="@style/ToolButton"
-            android:src="@drawable/icon_settings"  />
+            <!-- Ряд 1: Счётчик, переключатель опоры (Своя/Группа) и кнопки размера -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/TVGroupCount"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingLeft="4dp"
+                    android:paddingRight="4dp"
+                    android:text="0 шт"
+                    android:textColor="#80CBC4"
+                    android:textStyle="bold"
+                    android:textSize="11sp" />
+
+                <Button
+                    android:id="@+id/BTGroupPivot"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="Опора: Своя"
+                    android:textColor="#FFD54F"
+                    android:textSize="10sp"
+                    android:textAllCaps="false" />
+
+                <Button
+                    android:id="@+id/BTGroupWMinus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginLeft="2dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="W-"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/BTGroupWPlus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="W+"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/BTGroupHMinus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="H-"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/BTGroupHPlus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="H+"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/BTGroupSMinus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="S-"
+                    android:textSize="10sp" />
+
+                <Button
+                    android:id="@+id/BTGroupSPlus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="6dp"
+                    android:paddingRight="6dp"
+                    android:text="S+"
+                    android:textSize="10sp" />
+            </LinearLayout>
+            <!-- Ряд 2: Групповые настройки формы кнопок и кнопка OK -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="2dp"
+                android:gravity="center_vertical">
+
+                <LinearLayout
+                    android:id="@+id/LLGroupButtonPolicy"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <Button
+                        android:id="@+id/BTGroupShapeRect"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingLeft="6dp"
+                        android:paddingRight="6dp"
+                        android:text="Прям."
+                        android:textSize="10sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/BTGroupShapeRound"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingLeft="6dp"
+                        android:paddingRight="6dp"
+                        android:text="Скругл."
+                        android:textSize="10sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/BTGroupShapeSquare"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingLeft="6dp"
+                        android:paddingRight="6dp"
+                        android:text="Квадр."
+                        android:textSize="10sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/BTGroupShapeCircle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingLeft="6dp"
+                        android:paddingRight="6dp"
+                        android:text="Круг"
+                        android:textSize="10sp"
+                        android:textAllCaps="false" />
+
+                    <Button
+                        android:id="@+id/BTGroupToggle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="30dp"
+                        android:minWidth="0dp"
+                        android:paddingLeft="6dp"
+                        android:paddingRight="6dp"
+                        android:text="Залип."
+                        android:textSize="10sp"
+                        android:textAllCaps="false" />
+                </LinearLayout>
+
+                <Button
+                    android:id="@+id/BTGroupDone"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginLeft="3dp"
+                    android:minWidth="0dp"
+                    android:paddingLeft="8dp"
+                    android:paddingRight="8dp"
+                    android:text="OK"
+                    android:textColor="#81C784"
+                    android:textSize="10sp" />
+            </LinearLayout>
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>
